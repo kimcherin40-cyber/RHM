@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Major Pro">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon-192.png">
+    <title>Major Hafıza Sistemi Pro</title>
+<meta name="claude:search" content="Türkçe Major hafıza sistemi çalışma uygulaması. Sayı-kelime kartları, hızlı test, sayı dizisi testi, dönüştürücü ve düzenlenebilir kelime listesi.">
+    <style>
+        :root {
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-soft: rgba(37, 99, 235, 0.12);
+            --success: #16a34a;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --border: #e2e8f0;
+            --radius: 18px;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0b1120;
+                --card: #1e293b;
+                --text: #f8fafc;
+                --muted: #94a3b8;
+                --primary: #3b82f6;
+                --primary-soft: rgba(59, 130, 246, 0.16);
+                --border: #334155;
+            }
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 14px 16px 28px;
+            max-width: 560px;
+            margin: 0 auto;
+        }
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        h1 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+        }
+        .badge-pro {
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 3px 7px;
+            border-radius: 6px;
+            letter-spacing: 0.04em;
+        }
+        .stats-bar {
+            display: flex;
+            gap: 8px;
+        }
+        .pill { color: var(--text);
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 5px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+        }
+        .nav-tabs {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            background: var(--card);
+            padding: 5px;
+            border-radius: 14px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+        .nav-btn {
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            padding: 9px 4px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .nav-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .view {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+        }
+        .view.active {
+            display: flex;
+        }
+        .mode-switch {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 14px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+        .mode-chip {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 7px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .mode-chip.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.03);
+            margin-bottom: 14px;
+        }
+        .flashcard {
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+        }
+        .srs-tag {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 9px;
+            border-radius: 8px;
+            background: var(--bg);
+            color: var(--muted);
+        }
+        .icon-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .big-num {
+            font-size: 3.6rem;
+            font-weight: 800;
+            color: var(--primary);
+            line-height: 1.1;
+        }
+        .big-word {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+        .phonetic-hint {
+            margin-top: 10px;
+            font-size: 0.88rem;
+            color: var(--muted);
+            background: var(--bg);
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+        .btn {
+            border: none;
+            border-radius: 12px;
+            padding: 13px 14px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+        .btn:active { opacity: 0.85; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-warning { background: var(--warning); color: #fff; }
+        .btn-danger { background: var(--danger); color: #fff; }
+        .btn-outline { background: var(--card); border: 1px solid var(--border); color: var(--text); }
+
+        .quiz-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 16px;
+            width: 100%;
+        }
+        .quiz-opt {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 14px 10px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .quiz-opt.correct { background: var(--success); color: #fff; border-color: var(--success); }
+        .quiz-opt.wrong { background: var(--danger); color: #fff; border-color: var(--danger); }
+
+        .input-full {
+            width: 100%;
+            padding: 13px 15px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--card);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+        }
+        .input-full:focus { border-color: var(--primary); }
+
+        .story-chunk {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 14px;
+        }
+        .chunk-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 12px;
+            text-align: center;
+            min-width: 72px;
+        }
+        .chunk-num { font-size: 0.8rem; font-weight: 800; color: var(--primary); }
+        .chunk-word { font-size: 0.95rem; font-weight: 700; margin-top: 2px; }
+
+        .list-scroll {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+        .list-row {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .list-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+        }
+        .num-badge {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 1.1rem;
+            min-width: 32px;
+        }
+        .edit-word {
+            background: transparent;
+            border: none;
+            border-bottom: 1px dashed var(--border);
+            color: var(--text);
+            font-size: 0.98rem;
+            font-weight: 600;
+            padding: 3px 0;
+            width: 140px;
+        }
+        .mastery-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .rule-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .rule-item {
+            background: var(--bg);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+            z-index: 999;
+        }
+        .toast.show { opacity: 1; }
+        :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+    .pic{width:200px;height:200px;margin:8px auto;border-radius:12px;background:#fff3dc;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic img{max-width:92%;max-height:92%}
+.emo{font-size:6.5rem;line-height:1.2;animation:emo 1.6s ease-in-out infinite}
+@keyframes emo{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg) scale(1.08)}}
+</style>
+</head>
+<body>
+
+<header>
+    <div class="brand">
+        <h1>Major Hafıza</h1>
+        <span class="badge-pro">PRO</span>
+    </div>
+    <div class="stats-bar">
+        <div class="pill" title="Günlük Seri">🔥 <span id="streakDisplay">0</span></div>
+        <div class="pill" onclick="switchView('settings')" title="Günlük Hedef">🎯 <span id="goalDisplay">0/20</span></div>
+    </div>
+</header>
+
+<button id="homeBtn" class="btn btn-primary" style="width:100%;margin-bottom:12px" onclick="const p=document.getElementById('homeHelp');p.hidden=!p.hidden">📲 Ana ekrana ekle</button>
+<div id="homeHelp" class="card" hidden style="line-height:1.6;font-size:.9rem">
+<strong>iPhone (Safari):</strong> Bu sayfanın bağlantısını Safari’de açın, Paylaş düğmesine, sonra “Ana Ekrana Ekle”ye dokunun.<br>
+<strong>Android (Chrome):</strong> Bağlantıyı Chrome’da açın, ⋮ menüsünden “Ana ekrana ekle”yi seçin.
+</div>
+<div class="nav-tabs">
+    <button class="nav-btn active" data-view="study" onclick="switchView('study')">Çalış</button>
+    <button class="nav-btn" data-view="tools" onclick="switchView('tools')">Dönüştür</button>
+    <button class="nav-btn" data-view="list" onclick="switchView('list')">Liste</button>
+    <button class="nav-btn" data-view="settings" onclick="switchView('settings')">Ayarlar</button>
+</div>
+
+<select id="rangeSel" class="pill" style="margin-bottom:10px;width:100%" onchange="setStudyMode(studyMode);renderList()"><option value="all">Tüm liste (1160)</option><option value="1-9">1–9</option><option value="z2">00–09</option><option value="z3">000–099</option><option value="10-99">10–99</option><option value="100-199">100–199</option><option value="200-299">200–299</option><option value="300-399">300–399</option><option value="400-499">400–499</option><option value="500-599">500–599</option><option value="600-699">600–699</option><option value="700-799">700–799</option><option value="800-899">800–899</option><option value="900-1050">900–1050</option></select>
+<!-- 1. ÇALIŞMA VE SINAV EKRANI -->
+<div id="view-study" class="view active">
+    <div class="mode-switch">
+        <button class="mode-chip" data-mode="type" onclick="setStudyMode('type')">Yazarak Cevapla</button>
+<button class="mode-chip active" data-mode="flashcard" onclick="setStudyMode('flashcard')">Kart (Sayı → Kelime)</button>
+        <button class="mode-chip" data-mode="reverse" onclick="setStudyMode('reverse')">Ters (Kelime → Sayı)</button>
+        <button class="mode-chip" data-mode="quiz" onclick="setStudyMode('quiz')">Hızlı Test</button>
+        <button class="mode-chip" data-mode="digit-test" onclick="setStudyMode('digit-test')">Sayı Dizisi Testi</button>
+    </div>
+
+    <!-- KART MODU (NORMAL & TERS) -->
+    <div id="box-flashcard">
+        <div class="card flashcard" onclick="flipCard()">
+            <span class="srs-tag" id="srsStatus">Yeni Kart</span>
+            <button class="icon-btn" onclick="event.stopPropagation(); speakCurrent()" title="Sesli Oku">🔊</button>
+            <div id="fcPic"></div>
+            <div class="big-num" id="fcFront">00</div>
+            <div class="big-word" id="fcBack" style="display:none;">Sosis</div>
+            <div class="phonetic-hint" id="fcHint">Cevabı görmek için dokun</div>
+        </div>
+
+        <div id="fcBtnShow">
+            <button class="btn btn-primary" style="width:100%" onclick="flipCard()">Cevabı Göster</button>
+        </div>
+
+        <div id="fcBtnRate" class="grid-3" style="display:none;">
+            <button class="btn btn-danger" onclick="rateCard(1)">Zor (Tekrar)</button>
+            <button class="btn btn-warning" onclick="rateCard(2)">Orta</button>
+            <button class="btn btn-success" onclick="rateCard(3)">Kolay ✓</button>
+        </div>
+    </div>
+
+    <div id="box-type" style="display:none;">
+<div class="card" style="text-align:center;">
+<button id="typeDirBtn" class="pill" style="width:100%" onclick="toggleTypeDir()">Yön: Sayı → Kelime (değiştir)</button>
+<div id="typePic" style="text-align:center"></div>
+<div class="big-num" id="typeNum"></div>
+<input type="text" id="typeInput" class="input-full" placeholder="Kelimeyi yazın" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" style="text-align:center;font-size:1.3rem;margin:12px 0" onkeydown="if(event.key==='Enter')checkTyped()">
+<div id="typeMsg" style="min-height:1.6em;font-weight:700;margin-bottom:10px" aria-live="polite"></div>
+<div class="grid-2"><button class="btn btn-success" onclick="checkTyped()">Kontrol Et</button><button class="btn btn-primary" onclick="loadType()">Sonraki</button></div>
+</div>
+</div>
+
+<!-- HIZLI TEST MODU -->
+    <div id="box-quiz" style="display:none;">
+        <div class="card" style="text-align:center;">
+            <div style="font-size:0.85rem; color:var(--muted); margin-bottom:6px;">Doğru eşleşmeyi seçin</div>
+            <div class="big-num" id="quizQuestion">42</div>
+            <div class="quiz-options" id="quizOptions"></div>
+        </div>
+    </div>
+
+    <!-- SAYI DİZİSİ HAFIZA TESTİ -->
+    <div id="box-digit-test" style="display:none;">
+        <div class="card" style="text-align:center;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                <span style="font-size:0.85rem; color:var(--muted); font-weight:700;">Basamak Sayısı:</span>
+                <select id="digitLenSelect" class="pill" onchange="generateDigitChallenge()">
+                    <option value="4">4 Basamak </option>
+                    <option value="6" selected>6 Basamak </option>
+                    <option value="8">8 Basamak </option>
+                    <option value="10">10 Basamak </option>
+                </select>
+            </div>
+
+            <div id="dtMemorizePhase">
+                <div style="font-size:2.2rem; font-weight:800; letter-spacing:4px; color:var(--primary); margin:18px 0;" id="dtTargetNum">42 19 85</div>
+                <div class="story-chunk" id="dtHelperChunks" style="justify-content:center; margin-bottom:16px;"></div>
+                <button class="btn btn-primary" style="width:100%" onclick="startDigitRecall()">Ezberledim, Test Et</button>
+            </div>
+
+            <div id="dtRecallPhase" style="display:none;">
+                <div style="font-size:0.9rem; color:var(--muted); margin-bottom:10px;">Aklınızdaki sayıyı boşluksuz yazın:</div>
+                <input type="tel" id="dtUserInput" class="input-full" style="text-align:center; font-size:1.4rem; font-weight:800; letter-spacing:3px; margin-bottom:12px;" placeholder="Örn: 421985">
+                <button class="btn btn-success" style="width:100%" onclick="checkDigitRecall()">Kontrol Et</button>
+            </div>
+
+            <div id="dtResultPhase" style="display:none;">
+                <div id="dtResultMsg" style="font-size:1.1rem; font-weight:800; margin-bottom:10px;"></div>
+                <button class="btn btn-primary" style="width:100%" onclick="generateDigitChallenge()">Yeni Sayı Üret</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 2. DÖNÜŞTÜRÜCÜ & HİKAYE OLUŞTURUCU -->
+<div id="view-tools" class="view">
+    <div class="card">
+        <div style="font-weight:800; margin-bottom:6px;">Sayı → Hikaye / Kod Dönüştürücü</div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+            Telefon numarası, PIN veya tarih girin; sistem otomatik olarak seçtiğiniz uzunlukta bloklara ayırıp kendi kelimelerinize dönüştürsün.
+        </div>
+        <select id="chunkSel" class="pill" style="margin-bottom:8px" onchange="convertNumberToStory()"><option value="2">2’li kodlar</option><option value="3" selected>3’lü kodlar</option></select>
+<input type="tel" id="convertNumInput" class="input-full" placeholder="Örn: 1453, 1923 veya 53241098" oninput="convertNumberToStory()">
+        <div class="story-chunk" id="storyOutput"></div>
+    </div>
+
+    <div class="card">
+        <div style="font-weight:800; margin-bottom:6px;">Kelime → Sayı Çözücü</div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;">
+            Herhangi bir Türkçe kelime yazın, Major sistemindeki sayısal karşılığını anında görün.
+        </div>
+        <input type="text" id="convertWordInput" class="input-full" placeholder="Örn: Kalem, Bilgisayar, Masa..." oninput="convertWordToNumber()">
+        <div id="wordToNumOutput" style="margin-top:12px; font-size:1.3rem; font-weight:800; color:var(--primary);"></div>
+    </div>
+
+    <div class="card">
+        <div style="font-weight:800; margin-bottom:4px;">Türkçe Major Fonetik Tablosu</div>
+        <div style="font-size:0.82rem; color:var(--muted);">Sesli harfler (a,e,ı,i,o,ö,u,ü) ve H, W, Y sayılmaz.</div>
+        <div class="rule-grid">
+            <div class="rule-item"><span>0</span><span>S, Z</span></div>
+            <div class="rule-item"><span>1</span><span>T, D</span></div>
+            <div class="rule-item"><span>2</span><span>N</span></div>
+            <div class="rule-item"><span>3</span><span>M</span></div>
+            <div class="rule-item"><span>4</span><span>R</span></div>
+            <div class="rule-item"><span>5</span><span>L</span></div>
+            <div class="rule-item"><span>6</span><span>Ş, J, Ç, C</span></div>
+            <div class="rule-item"><span>7</span><span>K, G, Ğ</span></div>
+            <div class="rule-item"><span>8</span><span>F, V</span></div>
+            <div class="rule-item"><span>9</span><span>P, B</span></div>
+        </div>
+    </div>
+</div>
+
+<!-- 3. LİSTE & İLERLEME EKRANI -->
+<div id="view-list" class="view">
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" inputmode="numeric" class="input-full" id="newNum" placeholder="Sayı" style="width:30%">
+        <input type="text" class="input-full" id="newWord" placeholder="Yeni kelime">
+        <button class="btn btn-primary" style="flex:0 0 auto" onclick="addWord()">Ekle</button>
+    </div>
+    <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" class="input-full" id="searchInput" placeholder="Sayı veya kelime ara..." oninput="renderList()">
+        <select id="filterMastery" class="pill" onchange="renderList()">
+            <option value="all">Tümü</option>
+            <option value="weak">Zayıf</option>
+            <option value="mastered">Öğrenildi</option>
+        </select>
+    </div>
+    <div class="list-scroll" id="listContainer"></div>
+</div>
+
+<!-- 4. AYARLAR & YEDEKLEME -->
+<div id="view-settings" class="view">
+    <div class="card">
+        <div style="font-weight:800; margin-bottom:6px;">Çalışma ve Ses Ayarları</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+            <span style="font-size:0.9rem; font-weight:600;">Günlük Kart Hedefi:</span>
+            <input type="number" id="goalInput" class="input-full" style="width:90px; padding:8px;" min="1" max="500" onchange="saveSettings()">
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+            <span style="font-size:0.9rem; font-weight:600;">Sesli Okuma Hızı:</span>
+            <select id="speechRateInput" class="input-full" style="width:130px; padding:8px;" onchange="saveSettings()">
+                <option value="0.75">Yavaş (0.75x)</option>
+                <option value="0.95">Normal (1.0x)</option>
+                <option value="1.25">Hızlı (1.25x)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="font-weight:800; margin-bottom:6px;">Yedekleme ve İlerleme</div>
+        <div style="font-size:0.85rem; color:var(--muted); margin-bottom:12px;" id="progressSummary"></div>
+        <div class="grid-2">
+            <button class="btn btn-outline" onclick="exportData()">Yedeği İndir (.json)</button>
+            <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">Yedek Yükle</button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+        <button class="btn btn-danger" style="width:100%; margin-top:10px; opacity:0.85;" onclick="resetAll()">Fabrika Ayarlarına Sıfırla</button>
+    </div>
+</div>
+
+<div class="toast" id="toast">Kaydedildi</div>
+
+<script>
+    const Z2="sos,saat,soğan,sim,saray,sel,saç,sok,sav,subay".split(',');
+const Z3="sosis,siyaset,sazan,susam,sezer,sisli,süzgeç,Suzuki,az zayıf,assubay,hostes,üstad,zeytin,sıtma,satır,stil,sütçü,sadaka,istif,stop,sinüs,sanat,sünni,sinema,sünger,sunal,zangoç,sinek,sınav,sincap,samsa,simit,somun,samimi,samuray,samuel,sımaç,sümük,semavi,samba,sars,sigorta,zurna,sürme,zerre,zırhlı,serçe,sirke,zirve,zorba,sülüs,slayt,solucan,salam,salır,sille,salça,sülük,zülfü,sulu boya,suçu az,sayıştay,sıçan,seçim,saçar,suçlu,zücac,saçak,suç evi,saçıp,saksı,sakat,sakin,eskimo,zikir,sakal,skeç,sokak,üsküf,su kabağı,sivas,sovyet,sifon,sıvama,süvari,sivilce,savaş,zevk,suffa,sevap,sebze,sepet,sabun,sapma,süpürge,saplı,subaşı,sapık,subay evi,gözbebeği".split(',');
+const N="tuğ,Nuh,maya,ray,lee,çay,kaya,ova,boya,toz,taht,tane / don,tim / tam,tır,tal,taş,teke,taif,tüp,nazi,net,nane,necmi,nar,nal,naaş / nayfa,nikah,nivea,naip,masa,mide,mayin,mumya,mühür,moğol,maç,moka,mafya,miyop,rus,rota,racon,roma,cerrah,rol,ruj,rakı,raf,rahip,lise,lut,leğen,lema,lira,lale,leş,leke,lav,lobi,çeyiz,çatı,çan,çam,çıra,çöl,çaçe,çakı,çivi,çöp,kasa,kedi,kan,kama,kar,kale,kaş,kaka,kafa,kahpe,vazo,fatih,fanaa,füme,far,fol,fiş,fok,vefa,veba,piyaz,pide,PANA,bamya,puro,pul,paşa,PK,büfe,papa,tesis,tost,dizgin,tasma,tuz ruhu,dizel,toz işi,disk,tasfiye,teşbih,tütsü,ittihat,tütün,tutum,tiyatro,tatlı,dadaş,tetik,tedavi,tedip,dans,diyanet,tinne,dönem,döner,tünel,tunçay,tank,dünyevi,tanap,timsah,damat,dümen,tamim,timur,damla,demeç,damak,doğumevi,tempo,terzi,trt,tren,doğrama,törer,trol,traş,tarak,teravih,darbe,atlas,delta,dilenci,dolma,dolar,düello,dalğıç,tilki,telif,dolap,teşhis,dişeti,teşne,döşeme,teşhir,taşli,dişçi,döşek,toşaf,daşpeç,taksi,tokat,tekne,tekme,takır,takla,dikiş,takke,takva,takip,döviz,davut,tavan,dövme,duvar,davul,tofaş,tüfek,tavaf,tövbe,otobüs,tabut,tabanca,depme,tabure,tablo,topçu,topuk,toy büfe,tabip,önsöz,necaset,insan,nesimi,nazar,nazlı,nasçı,naski,inziva,nasip,gündüz,nadide,anten,nedim,anahtar,noodle,inatçı,hendek,negatif,intibah,ananas,cennet,ninni,cehennem,enginar,yunanlı,inanç,yannak,annayev,hünnap,namaz,nimet,numune,namım,numaracı,namlu,nümayiş,namık,nemf,hanımgöbeği,nergis,yanardağ,nöron,norma,anırır,nargile,enerji,nurik,inhiraf,nurhapı,İngiliz,inilti,naylon,önlem,neler,gönüllü,yanlış,önlük,genelev,iğneleyip,naçiz,enişte,nişan,oynaşim,Nijerya,neşeli,güneşçiçeği,enşık,ana şef,yanaşıp,enkaz,nakıt,nikon,nikahım,Ankara,nakliyeci,cenkçi,nikko,inek evi,yeni kapı,Nafız,neft,unvan,nevm,nefer,nafile,un fıçı,nafaka,ne phi phi,ne ev be,nabız,nöbet,an be an,napım,yenibahar,engebeli,onbaşı,ne peki,nebevi,en iyi ahbap,messi,mescit,mezun,masum,mezar,mazgal,mesaj,muska,mushaf,mezhep,medüza,metod,miting,madyum,metro,madalya,muhtaç,matka,müdafaa,matbaa,mayonez,mantı,mecnun,müneccim,minare,manolya,manço,manyak,manav,menba,gammaz,mahmudiye,maymun,muamma,memur,memeli,memiş,mamak,mamafih,hamamböceği,mars,martı,mercan,mermi,mağrur,marul,miraç,mark,merv,mağribi,meclis,mülteci,melun,melhem,milyar,molla,malcı,melek,muhalif,mağlup,müşahhas,müjde,maşin,meşum,mahşer,meşale,gümüşçü,maşka,ama çivi,meşbu,makas,maket,makine,makam,mekruh,makale,makyaj,mekik,emekevi,mikap,muhafız,müfti,megafon,mevhum,mücevher,maval,maviş,mevki,mavi ev,mevhibe,cambaz,mabet,mabeyin,müphem,ambar,mobilya,hahambaşı,macbook,mayıp evi,em bebe,hırsız,rozet,garson,resim,rüzgar,risale,rusça,risk,resif,raspa,Rodos,reddiye,gardiyan,rıhtım,radar,gayretli,ardıç,ördek,radyoevi,rütbe,ranza,rende,rinna,uranyum,aranır,arnol,iğrenç,RNK,horon evi,harnup,remzi,rahmet,roman,yermumu,gramer,rumeli,ayırmaç,ırmak,rum evi,rampa,harharyas,ararat,gururun,yorarım,error,gururlu,hiyerarşi,iri yürek,hıyar herif,cırcırböceği,realize,rulet,rulon,gerilim,yaralar,gerilla,ayrılış,horlak,rulovoy,eralp,oruçsu,reçete,hırçın,rejim,yarışır,reçel,güreşçi,ruçka,arşiv,yarıçap,raks,raket,rükün,rakam,rekor,ıraklı,orakçı,ürkek,iri kafa,rakip,rafizi,rehavet,revani,grevim,revir,görevli,revaç,refika,grev evi,agorafobi,gürbüz,robot,ruhban,yarbayım,rehber,ruble,iri baş,arpacık,harap ev,erbabı,leziz,lazada,lozan,lösemi,lazer,lohusalı,ulusçu,alaska,glasgov,L- sehpa,lodos,letde,altın,lityum,lider,ehliyetli,yoldaş,yaltak,latif,iltihap,lens,lenta,lenin,gelinim,loner,yılancıl,linç,link,lenf,alicenap,elmas,limit,limon,lümme,ıhlamur,ilmihal,ölmüş,elemek,ilim evi,lamba,larisa,lord,ligorin,alarm,yalıyarar,ilerle,alerji,elerki,larva,el araba,yelloz,cellat,ellinci,allame,ayıgiller,celalli,hallaç,leylek,lale evi,güllabi,lehçesi,leşeti,lejyon,ulaşım,ölçer,halaçlı,yayla çiçeği,laçka,alo şifa,elçibey,lüks,liyakat,yelken,lokum,ülker,lokal,alkaş,lakka,ilk ev,lakap,lafız,hilafet,elvan,ulufem,livar,alevli,lavaş,levha eki,laf evi,lavabo,libas,ehlibeyt,gulyabani,albüm,alabora,laubali,elebaşı,yalpak,alp evi,lebap,eşsiz,şehzade,çesni,çizme,şaheser,açgözlü,çiziş,eşsıcak,çeyiz evi,çızıp,şatosu,şedde,jeton,çatma,çotur,çatal,işdeş,çatak,shadow,işdah hapı,şans,ajanda / Çenet,çingene,çiğnem,çınar,çengel,çin işi,çanak,şınav,ajanbey,şemsiye,haşmet,şömine,şammy,çamur,şamil,çemçe,yaşmak,çam evi,şampoo,çerez,şort,şirin,çarmıh,çaryar,çıralı,çarşı,çörek,şeref,çorap,jaluzi,jilet,çağlayan,şalgam,çalar,şelale,jeoloji,çilek,şelf,çelebi,işçiyiz,çeşit,çeçen,çeşme,şeşcihar,şaşalı,çuhaçiçeği,şişko,haşhaş avı,şişip,çocuksu,şikayet,uçkun,çekmece,çakır,çakal,çekiç,çekke,şekva,çöküp,jaws,çift,şehvani,şefim,şifre,çuval,çavuş,şafak,şefaf,çivi boyu,eşbaşı,çaput,japon,çöpüm,çupra,çapulcu,çöpçü,çubuk,göçebe evi,şeppe,kıssa,kaset,kazan,kasım,kayser,kızılay,kazı işi,kesek,küsuf,kazık,kuduz,kette,keten,akademi,katır,katıl,köydeş,kütük,kadife,kutub,okyanuz,kanat,kanuni,ekenomi,kanguru,kanal,konç,konyak,konvoy,kanepe,kümes,kıyamet,keman,kumam,kamera,kamal,kamış,ekmek,kimyevi,kamp,kürsü,kredi,karun,ekrem,karaciğer,kral,kreç,kerki,kirve,kirpi,kilise,kilit,kolonya,kalem,kiler,kelle,kılıç,kulak,klavye,kulüp,kaşizi,kuşet,koşun,kuş yemi,kaşar,kışla,keşiş,köşk,kaşif,koşup,kakos,hakikat,kokain,kekeme,kocakarı,kukla,kayakçı,kekik,kocakafa,ayakkabı,kafes,küvet,kefen,kavim,kefir,kefal,kovuş,kavuk,coffee,kovboy,kopuz,kabadayı,kapan,kapıma,köprü,kabil,kepçe,kepek,küp ev,kebap,havasız,fesat,vezne,füzem,vezir,fasulye,fesçi,fizik,vazife,vaiz bey,vites,avdet,fayton,fatma,fatura,fitil,fetiş,fıtık,fetva,afet payı,fanus,fanta,fincan,vanım,fener,vanilya,vinç,fink,fan evi,vagon boyu,gavamız,hamit,evcimen,ivmem,evham arı,familya,yevmiye işi,ovmak,fm avı,vamp,virüs,fırat,fırın,firma,firar,varil,viraj,varak,fara evi,Farabi,valiz,velayet,havaalanı,filim,florya,villa,felç,filika,volvo,fil hapı,yavaşsa,vahşet,vişne,gevşeme,avşar,fişli,fuhuşçu,fişek,vahşi av,afiş boyu,faks,avukat,hafakan,vakum,fakir,vekil,cefakeş,vakko,vakıf,ufak boy,civcivsi,uhuvvet,O.Affan,civcivim,Favori,vefalı,fevç,fevk,hav hav hav,hafif ip,vebis,Vipti,VPN,fobim,vapur,vebal,cevapçı,FBK,veba ev,fobby,pizza,pusat,buzhane,basmacı,basur,pusula,pasaj,bazuka,pasif,pespaye,podez,bağdat,paten,badem,batyr,pedal,padişah,petek,bedevi,bitap,boynuz,bant,pengen,panama,peynir,benli,pençe,banka,binevi,boyunbağı,boyumuz,BMD,pimini,boyum,pamir,bağımlı,pomeş,pamuk,BMW,bomba,bursa,perde,pranga,bayram,berr,parol,baraj,börek,biyografi,barbi,balyoz,palet,balon,balgam,bulgar,ballı,plaj,plaka,blöf,palba,paçoz,peçete,peşin,pijama,abajur,peçeli,bahşiş,bıçak,peşev,başbuğ,boks,boykot,bikini,bakım,bakire,göbekli,bekçi,bükük,bukva,ipekböceği,beh avaza,pafta,pavyon,beefim,bafra,bavul,bu vaka,bivefa,bivefa,püf yap,pepsi,papatya,babacan,hababam,biber,ebabil,pabuç,bebek,baba evi,baobab,dessas,teyzezade,tahassun,tecessüm,teessür,düzgüzel,tüsseçi,atsız köy,teessüf,taassup,testis,toz dede,destan,dostum,testere,eti sütlü,dostça,destek,tesadüf,otostop,itsiniz,tesanüt,tasannu,dizaynım,tosunum,düzenli,düzengeç,düzenek,tasnif,disnep,toz moz,tazminat,tazmin,teyzemm,yıdızyağmuru,dezmal,tasmaçı,dizmek,dizim ov,doy zombi,dizi rus,tezahürat,oda sorunu,tasarım,tazarru,tesirli,öt serçe,tizrak,tasrif,dozerpayı,teslis".split(',');
+const defaultWords={}, allKeys=[];
+const add=(k,w)=>{allKeys.push(k);defaultWords[k]=w;};
+Z2.forEach((w,i)=>add('0'+i,w));
+Z3.forEach((w,i)=>add(String(i).padStart(3,'0'),w));
+N.forEach((w,i)=>add(String(i+1),w));
+
+    const digitSounds = {
+        '0': 'S, Z', '1': 'T, D', '2': 'N', '3': 'M', '4': 'R',
+        '5': 'L', '6': 'Ş, J, Ç, C', '7': 'K, G, Ğ', '8': 'F, V', '9': 'P, B'
+    };
+
+    const charToDigit = {
+        's':'0', 'z':'0',
+        't':'1', 'd':'1',
+        'n':'2',
+        'm':'3',
+        'r':'4',
+        'l':'5',
+        'ş':'6', 'j':'6', 'ç':'6', 'c':'6',
+        'k':'7', 'g':'7', 'ğ':'7',
+        'f':'8', 'v':'8',
+        'p':'9', 'b':'9'
+    };
+
+    function loadStored(){try{return JSON.parse(localStorage.getItem('major_listem_state'));}catch(e){return null;}}
+    let state = loadStored() || {
+        words: { ...defaultWords },
+        mastery: {}, // key -> 0 (yeni), 1 (zor), 2 (orta), 3 (kolay/öğrenildi)
+        goal: 20,
+        todayCount: 0,
+        streak: 1,
+        lastDate: new Date().toDateString(),
+        speechRate: 0.95
+    };
+
+    let groups={};
+    function syncKeys(){
+        Object.keys(state.words).forEach(k=>{if(!allKeys.includes(k))allKeys.push(k);});
+        allKeys.sort((a,b)=>((b[0]==='0')-(a[0]==='0'))||a.length-b.length||a.localeCompare(b));
+        buildRanges();
+    }
+    function buildRanges(){
+        const sel=document.getElementById('rangeSel'),old=sel.value;
+        const zero=allKeys.filter(k=>k[0]==='0'),other=allKeys.filter(k=>k[0]!=='0');
+        groups={all:new Set(allKeys),z:new Set(zero),n:new Set(other)};
+        sel.innerHTML='';
+        const opt=(parent,v,t)=>parent.appendChild(new Option(t,v));
+        opt(sel,'all',`Tüm liste (${allKeys.length})`);
+        [['z',zero,'0 ile başlayanlar'],['n',other,'Diğer sayılar']].forEach(([id,keys,title])=>{
+            const g=document.createElement('optgroup');g.label=title;sel.appendChild(g);
+            opt(g,id,`${title} – hepsi (${keys.length})`);
+            for(let i=0;i<keys.length;i+=25){
+                const part=keys.slice(i,i+25),v=id+i/25;
+                groups[v]=new Set(part);
+                opt(g,v,`${id==='z'?'0’lı':'Diğer'} ${i/25+1}. bölüm: ${part[0]} – ${part[part.length-1]}`);
+            }
+        });
+        sel.value=groups[old]?old:'all';
+    }
+    syncKeys();
+
+    function addWord(){
+        const n=document.getElementById('newNum'),w=document.getElementById('newWord');
+        const k=n.value.trim(),word=w.value.replace(/["<>&]/g,'').trim();
+        if(!/^\d{1,6}$/.test(k)||!word){showToast('Sayı (en çok 6 rakam) ve kelime yazın');return;}
+        const old=state.words[k];
+        if(old&&old.split('/').includes(word)){showToast('Bu kelime zaten var');return;}
+        state.words[k]=old?old+'/'+word:word;
+        syncKeys();saveState();
+        n.value='';w.value='';
+        document.getElementById('searchInput').value=k;
+        document.getElementById('filterMastery').value='all';
+        document.getElementById('rangeSel').value='all';
+        renderList();
+        showToast(old?k+': ikinci kelime olarak eklendi':k+' eklendi');
+    }
+
+    // Günlük seri ve sayaç kontrolü
+    const todayStr = new Date().toDateString();
+    if (state.lastDate !== todayStr) {
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        if (state.lastDate === yesterday.toDateString() && state.todayCount > 0) {
+            state.streak = (state.streak || 0) + 1;
+        } else if (state.todayCount === 0) {
+            state.streak = 1;
+        }
+        state.todayCount = 0;
+        state.lastDate = todayStr;
+        saveState();
+    }
+
+        let studyMode = 'flashcard';
+    let currentKey = '00';
+    let isFlipped = false;
+    let dtCurrentDigits = '';
+
+    const chunkSize=()=>+document.getElementById('chunkSel').value;
+function saveState() {
+        try{localStorage.setItem('major_listem_state', JSON.stringify(state));}catch(e){}
+        updateHeaderUI();
+    }
+
+    function updateHeaderUI() {
+        document.getElementById('streakDisplay').textContent = state.streak;
+        document.getElementById('goalDisplay').textContent = `${state.todayCount}/${state.goal}`;
+        document.getElementById('goalInput').value = state.goal;
+        document.getElementById('speechRateInput').value = state.speechRate;
+
+        document.querySelector('#rangeSel option[value=all]').textContent=`Tüm liste (${allKeys.length})`;
+        const masteredCount = allKeys.filter(k => (state.mastery[k] || 0) >= 3).length;
+        document.getElementById('progressSummary').textContent = `Toplam ${allKeys.length} karttan ${masteredCount} tanesi tam öğrenildi (%${Math.round((masteredCount/allKeys.length)*100)}).`;
+    }
+
+    // Akıllı Kart Seçimi (Zayıf ve yeni kartlara öncelik verir)
+    function inRange(k){return groups[document.getElementById('rangeSel').value].has(k);}
+function pickWeightedCard() {
+        const pool = [];
+        allKeys.filter(inRange).forEach(k => {
+            const level = state.mastery[k] || 0;
+            const weight = level === 0 ? 4 : (level === 1 ? 6 : (level === 2 ? 3 : 1));
+            for (let i = 0; i < weight; i++) pool.push(k);
+        });
+        let chosen;
+        do {
+            chosen = pool[Math.floor(Math.random() * pool.length)];
+        } while (chosen === currentKey && new Set(pool).size > 1);
+        return chosen;
+    }
+
+    function setStudyMode(mode) {
+        studyMode = mode;
+        document.querySelectorAll('.mode-chip').forEach(c => c.classList.remove('active'));
+        document.querySelector(`.mode-chip[data-mode="${mode}"]`).classList.add('active');
+
+        document.getElementById('box-flashcard').style.display = (mode === 'flashcard' || mode === 'reverse') ? 'block' : 'none';
+        document.getElementById('box-type').style.display = mode === 'type' ? 'block' : 'none';
+        if (mode === 'type') loadType();
+        document.getElementById('box-quiz').style.display = mode === 'quiz' ? 'block' : 'none';
+        document.getElementById('box-digit-test').style.display = mode === 'digit-test' ? 'block' : 'none';
+
+        if (mode === 'flashcard' || mode === 'reverse') loadFlashcard();
+        if (mode === 'quiz') loadQuiz();
+        if (mode === 'digit-test') generateDigitChallenge();
+    }
+
+    function loadFlashcard() {
+        currentKey = pickWeightedCard();
+        isFlipped = false;
+        const level = state.mastery[currentKey] || 0;
+        const labels = ['Yeni Kart', 'Tekrar Gerekli', 'Gelişiyor', 'Öğrenildi ★'];
+        document.getElementById('srsStatus').textContent = labels[level];
+
+        if (studyMode === 'flashcard') {
+            document.getElementById('fcFront').textContent = currentKey;
+            document.getElementById('fcFront').style.fontSize = '3.6rem';
+            document.getElementById('fcBack').textContent = state.words[currentKey];
+        } else {
+            document.getElementById('fcFront').textContent = state.words[currentKey];
+            document.getElementById('fcFront').style.fontSize = '2.4rem';
+            document.getElementById('fcBack').textContent = currentKey;
+        }
+
+        document.getElementById('fcBack').style.display = 'none';
+        document.getElementById('fcHint').textContent = 'Cevabı görmek için dokun';
+        document.getElementById('fcBtnShow').style.display = 'block';
+        document.getElementById('fcBtnRate').style.display = 'none';
+    }
+
+    function flipCard() {
+        if (isFlipped) return;
+        isFlipped = true;
+        document.getElementById('fcBack').style.display = 'block';
+        const hint = currentKey.split('').map(d => `${d}: ${digitSounds[d]}`).join(' | ');
+        document.getElementById('fcHint').textContent = hint;
+        document.getElementById('fcBtnShow').style.display = 'none';
+        document.getElementById('fcBtnRate').style.display = 'grid';
+        speakText(`${currentKey}, ${state.words[currentKey]}`);
+    }
+
+    function rateCard(score) {
+        state.mastery[currentKey] = score;
+        if (score >= 2) state.todayCount++;
+        saveState();
+        loadFlashcard();
+    }
+
+    function speakCurrent() {
+        if (studyMode === 'flashcard') {
+            speakText(isFlipped ? `${currentKey}, ${state.words[currentKey]}` : currentKey);
+        } else {
+            speakText(isFlipped ? `${state.words[currentKey]}, ${currentKey}` : state.words[currentKey]);
+        }
+    }
+
+    function speakText(txt) {
+        if (!('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(txt);
+        u.lang = 'tr-TR';
+        u.rate = parseFloat(state.speechRate) || 0.95;
+        window.speechSynthesis.speak(u);
+    }
+
+    // Hızlı Test Modu
+    let typeDone=false,typeRev=false;
+function toggleTypeDir(){
+typeRev=!typeRev;
+document.getElementById('typeDirBtn').textContent='Yön: '+(typeRev?'Kelime → Sayı':'Sayı → Kelime')+' (değiştir)';
+const i=document.getElementById('typeInput');
+i.placeholder=typeRev?'Sayıyı yazın':'Kelimeyi yazın';
+i.inputMode=typeRev?'numeric':'text';
+i.blur();loadType();
+}
+function loadType(){
+currentKey=pickWeightedCard();typeDone=false;
+const n=document.getElementById('typeNum');
+n.textContent=typeRev?state.words[currentKey]:currentKey;
+n.style.fontSize=typeRev?'2.2rem':'';
+document.getElementById('typeMsg').textContent='';
+const i=document.getElementById('typeInput');i.value='';i.focus();
+}
+const norm=s=>s.toLocaleLowerCase('tr-TR').replace(/[^a-zçğıöşü]/g,'');
+function checkTyped(){
+const raw=document.getElementById('typeInput').value,v=typeRev?raw.replace(/\D/g,''):norm(raw),w=state.words[currentKey],m=document.getElementById('typeMsg');
+if(!v||typeDone)return;
+typeDone=true;
+const ok=typeRev?(v===currentKey||state.words[v]===w):[w,...w.split('/')].some(x=>norm(x)===v);
+if(ok){state.mastery[currentKey]=Math.min(3,(state.mastery[currentKey]||0)+1);state.todayCount++;}else state.mastery[currentKey]=1;
+m.textContent=ok?'Doğru ✓':'Yanlış. Doğrusu: '+(typeRev?currentKey:w);
+m.style.color=ok?'var(--success)':'var(--danger)';
+saveState();
+}
+
+function loadQuiz() {
+        currentKey = pickWeightedCard();
+        document.getElementById('quizQuestion').textContent = currentKey;
+        const choices = [currentKey];
+        while (choices.length < 4) {
+            const r = allKeys[Math.floor(Math.random() * allKeys.length)];
+            if (!choices.includes(r)) choices.push(r);
+        }
+        choices.sort(() => Math.random() - 0.5);
+
+        const optBox = document.getElementById('quizOptions');
+        optBox.innerHTML = '';
+        choices.forEach(c => {
+            const btn = document.createElement('button');
+            btn.className = 'quiz-opt';
+            btn.textContent = state.words[c];
+            btn.onclick = () => {
+                document.querySelectorAll('.quiz-opt').forEach(b => b.disabled = true);
+                if (c === currentKey) {
+                    btn.classList.add('correct');
+                    state.todayCount++;
+                    state.mastery[currentKey] = Math.min(3, (state.mastery[currentKey] || 0) + 1);
+                    saveState();
+                    speakText(state.words[currentKey]);
+                    setTimeout(loadQuiz, 850);
+                } else {
+                    btn.classList.add('wrong');
+                    state.mastery[currentKey] = 1;
+                    saveState();
+                    setTimeout(loadQuiz, 1200);
+                }
+            };
+            optBox.appendChild(btn);
+        });
+    }
+
+    // Sayı Dizisi Hafıza Testi
+    function generateDigitChallenge() {
+        const len = parseInt(document.getElementById('digitLenSelect').value);
+        let digits = '';
+        for (let i = 0; i < len; i++) digits += Math.floor(Math.random() * 10);
+        dtCurrentDigits = digits;
+
+        const chunks = digits.match(new RegExp('.{1,'+chunkSize()+'}','g')) || [];
+        document.getElementById('dtTargetNum').textContent = chunks.join(' ');
+
+        const helper = document.getElementById('dtHelperChunks');
+        helper.innerHTML = chunks.map(ch => `
+            <div class="chunk-box">
+                <div class="chunk-num">${ch}</div>
+                <div class="chunk-word">${state.words[ch] || '?'}</div>
+            </div>
+        `).join('');
+
+        document.getElementById('dtMemorizePhase').style.display = 'block';
+        document.getElementById('dtRecallPhase').style.display = 'none';
+        document.getElementById('dtResultPhase').style.display = 'none';
+        document.getElementById('dtUserInput').value = '';
+    }
+
+    function startDigitRecall() {
+        document.getElementById('dtMemorizePhase').style.display = 'none';
+        document.getElementById('dtRecallPhase').style.display = 'block';
+        document.getElementById('dtUserInput').focus();
+    }
+
+    function checkDigitRecall() {
+        const ans = document.getElementById('dtUserInput').value.replace(/\s+/g, '');
+        document.getElementById('dtRecallPhase').style.display = 'none';
+        document.getElementById('dtResultPhase').style.display = 'block';
+        const resMsg = document.getElementById('dtResultMsg');
+
+        if (ans === dtCurrentDigits) {
+            resMsg.innerHTML = `<span style="color:var(--success)">Mükemmel! Doğru bildiniz: ${dtCurrentDigits}</span>`;
+            state.todayCount += (Math.ceil(dtCurrentDigits.length / chunkSize()));
+            saveState();
+        } else {
+            resMsg.innerHTML = `<span style="color:var(--danger)">Yanlış!</span><br>Doğrusu: <strong>${dtCurrentDigits}</strong><br>Sizin cevabınız: ${ans || '-'}`;
+        }
+    }
+
+    // Araçlar: Sayı -> Hikaye
+    function convertNumberToStory() {
+        const raw = document.getElementById('convertNumInput').value.replace(/\D/g, '');
+        const out = document.getElementById('storyOutput');
+        if (!raw) { out.innerHTML = ''; return; }
+        const chunks = raw.match(new RegExp('.{1,'+chunkSize()+'}','g')) || [];
+        out.innerHTML = chunks.map(ch => `
+            <div class="chunk-box">
+                <div class="chunk-num">${ch}</div>
+                <div class="chunk-word">${state.words[ch] || '?'}</div>
+            </div>
+        `).join('');
+    }
+
+    // Araçlar: Kelime -> Sayı
+    function convertWordToNumber() {
+        const word = document.getElementById('convertWordInput').value.toLocaleLowerCase('tr-TR').trim();
+        const out = document.getElementById('wordToNumOutput');
+        if (!word) { out.textContent = ''; return; }
+        let code = '';
+        for (let ch of word) {
+            if (charToDigit[ch] !== undefined) code += charToDigit[ch];
+        }
+        out.textContent = code ? `Sayı Kodu: ${code}` : 'Sessiz harf karşılığı bulunamadı';
+    }
+
+    // Liste & Düzenleme
+    function renderList() {
+        const q = document.getElementById('searchInput').value.toLocaleLowerCase('tr-TR').trim();
+        const filter = document.getElementById('filterMastery').value;
+        const container = document.getElementById('listContainer');
+        container.innerHTML = '';
+
+        allKeys.forEach(k => {
+            if(!inRange(k))return;
+        const w = state.words[k];
+            const lvl = state.mastery[k] || 0;
+            if (q && !k.includes(q) && !w.toLocaleLowerCase('tr-TR').includes(q)) return;
+            if (filter === 'weak' && lvl !== 1) return;
+            if (filter === 'mastered' && lvl < 3) return;
+
+            const colors = ['#94a3b8', '#dc2626', '#d97706', '#16a34a'];
+            const row = document.createElement('div');
+            row.className = 'list-row';
+            row.innerHTML = `
+                <div class="list-left">
+                    <span class="mastery-dot" style="background:${colors[lvl]}"></span>
+                    <span class="num-badge">${k}</span>
+                    <input class="edit-word" value="${w}" onchange="updateWord('${k}', this.value)">
+                </div>
+                <button class="icon-btn" style="position:static; width:34px; height:34px;" aria-label="Resim ekle" onclick="choosePic('${k}')">🖼️</button>
+                <button class="icon-btn" style="position:static; width:34px; height:34px;" onclick="speakText('${k}, ${w}')">🔊</button>
+            `;
+            container.appendChild(row);
+        });
+    }
+
+    function updateWord(k, val) {
+        if (!val.trim()) return;
+        state.words[k] = val.trim();
+        saveState();
+        showToast(`${k} güncellendi`);
+    }
+
+    function switchView(viewName) {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector(`.nav-btn[data-view="${viewName}"]`).classList.add('active');
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(`view-${viewName}`).classList.add('active');
+        if (viewName === 'list') renderList();
+        if (viewName === 'settings') updateHeaderUI();
+    }
+
+    function saveSettings() {
+        const g = parseInt(document.getElementById('goalInput').value);
+        if (g > 0) state.goal = g;
+        state.speechRate = parseFloat(document.getElementById('speechRateInput').value);
+        saveState();
+        showToast('Ayarlar kaydedildi');
+    }
+
+    function exportData() {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], {type:'application/json'}));
+    a.download = 'major-hafiza-yedek.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+let resetArmed = false;
+function importData(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            try {
+                const parsed = JSON.parse(ev.target.result);
+                if (parsed.words) {
+                    state = { ...state, ...parsed };
+                    syncKeys();
+                    saveState();
+                    loadFlashcard();
+                    showToast('Yedek başarıyla geri yüklendi');
+                }
+            } catch {
+                showToast('Hatalı dosya formatı');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function resetAll() {
+        if (!resetArmed) {
+        resetArmed = true;
+        showToast('Her şey silinecek. Onaylamak için tekrar dokunun');
+        setTimeout(() => resetArmed = false, 4000);
+    } else {
+            try{localStorage.removeItem('major_listem_state');}catch(e){}
+            location.reload();
+        }
+    }
+
+    function showToast(msg) {
+        const t = document.getElementById('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+const EMO={};
+`🐶köpek it 🐱kedi 🐭fare sıçan 🐹hamster 🐰tavşan 🦊tilki 🐻ayı 🐼panda 🐯kaplan 🦁aslan 🐮inek sığır 🐷domuz 🐸kurbağa 🐵maymun 🐔tavuk 🐓horoz 🐤civciv 🐧penguen 🐦kuş serçe 🦅kartal şahin atmaca 🦆ördek 🦉baykuş puhu 🦇yarasa 🐺kurt 🐗yabandomuzu 🐴at tay 🦄tekboynuz 🐝arı 🐛tırtıl kurtçuk 🦋kelebek 🐌salyangoz sümüklüböcek 🐞uğurböceği 🐜karınca 🦟sinek sivrisinek 🦗çekirge 🕷örümcek 🦂akrep 🐢kaplumbağa tosbağa 🐍yılan 🦎kertenkele keler 🐙ahtapot 🦑kalamar mürekkepbalığı 🦐karides 🦀yengeç 🐠balık sazan levrek hamsi 🐬yunus 🐳balina 🦈köpekbalığı 🐊timsah 🐆leopar pars 🦓zebra 🦍goril 🐘fil 🦏gergedan 🐪deve 🦒zürafa 🐃manda camız 🐂öküz boğa dana 🐏koç 🐑koyun kuzu 🐐keçi teke oğlak 🦌geyik ceylan karaca 🦃hindi 🕊güvercin 🦢kuğu 🦜papağan 🦚tavuskuşu tavus 🐾pati iz 🐉ejderha ejder
+🌵kaktüs 🎄çam 🌲ağaç meşe ladin 🌴palmiye hurma 🌱fidan filiz tohum 🍀yonca 🍁yaprak 🍄mantar 🌷lale 🌹gül 🌻ayçiçeği 🌸çiçek 🌾başak buğday ekin saman arpa 🌍dünya yer 🌙ay hilal ⭐yıldız ☀güneş ☁bulut 🌧yağmur 🌨kar ⚡şimşek yıldırım 🔥ateş alev yangın 💧su damla 🌊deniz dalga sel okyanus 🌈gökkuşağı 🌪hortum kasırga 🌫sis duman ❄buz don ⛰dağ tepe 🌋yanardağ volkan 🏝ada 🏖kum sahil plaj 🏜çöl 🌳orman koru park 🪨taş kaya
+🍇üzüm 🍈kavun 🍉karpuz 🍊portakal mandalina 🍋limon 🍌muz 🍍ananas 🍎elma 🍐armut 🍑şeftali kayısı 🍒kiraz vişne 🍓çilek 🥝kivi 🍅domates 🥥hindistancevizi 🥑avokado 🍆patlıcan 🥔patates 🥕havuç 🌽mısır 🌶biber 🥒salatalık hıyar 🥬marul lahana 🥦brokoli 🧄sarımsak 🧅soğan 🥜fıstık fındık 🌰kestane ceviz 🍞ekmek somun 🥖baget 🥨simit 🥞krep gözleme 🧀peynir 🍖et kemik 🍗but 🥩biftek pirzola 🥓pastırma 🍔hamburger 🍟cips 🍕pizza pide 🌭sosis sucuk salam 🥪sandviç tost 🥚yumurta 🍲çorba yahni aş 🥗salata 🍿patlakmısır 🧂tuz 🥫konserve salça 🍚pirinç pilav 🍝makarna erişte 🍣suşi 🍦dondurma 🍩halka 🍪kurabiye bisküvi 🎂pasta 🍰kek börek 🍫çikolata 🍬şeker 🍭lolipop 🍯bal 🍼biberon mama 🥛süt yoğurt ayran 🍵çay 🍶sirke 🍷şarap 🍹kokteyl 🥤kola şerbet 🧃meyvesuyu 🥄kaşık 🍴çatal 🔪bıçak satır 🍽tabak sofra 🏺testi küp vazo
+🏠ev konak 🏡köşk villa 🏢bina apartman 🏥hastane 🏦banka 🏨otel 🏫okul 🏭fabrika 🏰saray kale şato 🗼kule 🕌cami mescit 🕋kabe ⛪kilise ⛲fıskiye havuz çeşme 🏕çadır kamp 🌉köprü 🎡dönmedolap 🚪kapı 🪟pencere cam 🛏yatak karyola 🛋koltuk kanepe divan sedir 🪑sandalye iskemle tabure 🚽tuvalet hela 🚿duş 🛁küvet banyo 🧼sabun 🧽sünger 🧹süpürge 🧺sepet 🪣kova 🔑anahtar 🗝kilit 🔨çekiç tokmak 🪓balta 🪚testere 🔧ingilizanahtarı 🪛tornavida 🔩somun vida civata 🧲mıknatıs 🪜merdiven 🧰takım 🔗zincir halka 🪝kanca çengel 🧵iplik ip makara 🧶yün yumak 🪡iğne ✂makas 📌raptiye 📎ataş 📏cetvel 🖊kalem 🖌fırça 🖍boya 📝not yazı 📚kitap 📖sayfa 📰gazete 📜ferman 📦kutu koli paket 📫posta mektup zarf 💼çanta 🎒okulçantası heybe torba 👜cüzdan 💰para kese 💵dolar 🪙akçe madeni 💎elmas mücevher taç 💍yüzük 👑kral 📿tespih kolye
+👕tişört gömlek 👖pantolon 👗elbise 🧥palto ceket mont kaban 🧦çorap 🧤eldiven 🧣atkı şal 👒şapka 🧢kasket kep 👓gözlük 👞ayakkabı pabuç 👢çizme 👡sandalet terlik 👙mayo ☂şemsiye 🎀kurdele fiyonk
+🚗araba oto 🚕taksi 🚌otobüs 🚑ambulans 🚒itfaiye 🚓polis 🚚kamyon tır 🚜traktör 🚲bisiklet 🛵motosiklet motor 🚂tren 🚇metro ✈uçak 🚁helikopter 🚀roket füze 🛸ufo ⛵yelkenli kayık sandal 🚢gemi vapur ⚓çapa demir 🛶kano ⛽benzin 🚦trafiklambası 🛞tekerlek teker
+⌚saat ⏰alarm 📱telefon cep 💻bilgisayar 🖨yazıcı 🖱maus 📷kamera fotoğraf 🎥film 📺televizyon 📻radyo 🔦fener 💡ampul lamba 🕯mum 🔋pil akü 🔌fiş priz 🔭teleskop dürbün 🔬mikroskop 🌡termometre 💊hap ilaç 💉şırınga aşı 🩹bant yara ⚖terazi 🧭pusula 🗺harita 🔔zil çan 📢megafon
+⚽top 🏀basket 🎾raket 🏓pinpon 🥊boks 🎣olta 🎯hedef 🎲zar 🧩yapboz ♟satranç 🎈balon 🪁uçurtma 🎁hediye 🏆kupa 🥇madalya 🎭maske tiyatro 🎨palet resim 🎸gitar saz 🎻keman 🥁davul 🎺borazan boru 🎷saksafon 🎹piyano org 🎤mikrofon 🎵nota müzik şarkı 🏹ok yay 🗡kılıç hançer 🛡kalkan 💣bomba 🚩bayrak sancak
+👶bebek 👦oğlan 👧kız 👨adam baba 👩kadın anne ana 👴dede 👵nine 👮bekçi 💂asker nöbetçi 🤴prens 👸prenses 🧙büyücü cadı 👻hayalet 👹dev 🤡palyaço 🤖robot 👽uzaylı 💀kafatası iskelet 👁göz 👂kulak 👃burun 👄ağız dudak 👅dil 🦷diş 🦴kemik ✋el 👊yumruk 🦵bacak diz 🦶ayak ❤kalp yürek 🧠beyin`
+.split(/(?=\p{Extended_Pictographic})/u).forEach(g=>{const [e,...w]=g.trim().split(/\s+/);w.forEach(x=>EMO[x]=e);});
+const emojiFor=k=>(state.words[k]||'').split('/').map(x=>EMO[x.trim().toLocaleLowerCase('tr-TR')]).find(Boolean);
+
+const picDB=new Promise((res,rej)=>{const r=indexedDB.open('major_pics',1);r.onupgradeneeded=()=>r.result.createObjectStore('p');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const picOp=(mode,fn)=>picDB.then(db=>new Promise((res,rej)=>{const t=db.transaction('p',mode),q=fn(t.objectStore('p'));t.oncomplete=()=>res(q.result);t.onerror=t.onabort=()=>rej(t.error);}));
+let picKey=null;const picFile=document.createElement('input');picFile.type='file';picFile.accept='image/*';picFile.hidden=true;document.body.appendChild(picFile);
+function choosePic(k){picKey=k;picFile.value='';picFile.click();}
+picFile.onchange=()=>{const f=picFile.files[0];if(!f)return;
+  if(f.size>4e6){showToast('Dosya 4 MB’tan küçük olmalı');return;}
+  picOp('readwrite',s=>s.put(f,picKey)).then(()=>{showToast(picKey+' için resim kaydedildi');refreshPics();}).catch(()=>showToast('Resim kaydedilemedi'));};
+function removePic(k){picOp('readwrite',s=>s.delete(k)).then(refreshPics).catch(()=>showToast('Silinemedi'));}
+const shown={};
+function showPic(id,k){
+  const box=document.getElementById(id);shown[id]=k;box.innerHTML='';if(k===null)return;
+  picOp('readonly',s=>s.get(k)).catch(()=>null).then(blob=>{
+    if(shown[id]!==k)return;box.innerHTML='';
+    if(blob){const i=document.createElement('img');i.src=URL.createObjectURL(blob);i.onload=()=>URL.revokeObjectURL(i.src);const c=document.createElement('div');c.className='pic';c.appendChild(i);box.appendChild(c);}
+    else if(emojiFor(k)){const d=document.createElement('div');d.textContent=emojiFor(k);d.className='emo';const c=document.createElement('div');c.className='pic';c.appendChild(d);box.appendChild(c);}
+    const bar=document.createElement('div');
+    const btn=(t,f)=>{const b=document.createElement('button');b.className='pill';b.style.cssText='display:inline-flex;margin:6px 3px';b.textContent=t;b.onclick=ev=>{ev.stopPropagation();f(k);};bar.appendChild(b);};
+    btn('🖼️ Resim / GIF ekle',choosePic);if(blob)btn('Sil',removePic);box.appendChild(bar);
+  });
+}
+function refreshPics(){Object.entries({...shown}).forEach(([id,k])=>showPic(id,k));}
+const _lf=loadFlashcard;loadFlashcard=function(){_lf();showPic('fcPic',null);};
+const _fc=flipCard;flipCard=function(){_fc();showPic('fcPic',currentKey);};
+const _lt=loadType;loadType=function(){_lt();showPic('typePic',null);};
+const _ct=checkTyped;checkTyped=function(){_ct();if(document.getElementById('typeMsg').textContent)showPic('typePic',currentKey);};
+
+    updateHeaderUI();
+    loadFlashcard();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{if(!localStorage.getItem('offline_ok')){showToast('Çevrimdışı kullanıma hazır ✓');localStorage.setItem('offline_ok','1')}});</script>
+<style>@media (display-mode: standalone){#homeBtn,#homeHelp{display:none!important}}</style>
+<script>
+(function(){
+  const i=document.getElementById('typeInput');
+  function show(){ if(document.activeElement===i) document.getElementById('typeDirBtn').scrollIntoView({block:'start'}); }
+  i.addEventListener('focus',()=>setTimeout(show,350));
+  if(window.visualViewport) visualViewport.addEventListener('resize',()=>setTimeout(show,50));
+})();
+</script>
+</body>
+</html>

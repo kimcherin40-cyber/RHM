@@ -372,7 +372,8 @@
 .emo{font-size:6.5rem;line-height:1.2;animation:emo 1.6s ease-in-out infinite}
 @keyframes emo{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg) scale(1.08)}}
         #homeBtn{display:none!important}
-     html,body{height:100dvh;margin:0;overflow-x:hidden;overscroll-behavior-y:none}input,textarea{font-size:16px}
+     html,body{min-height:100vh;height:auto;margin:0;overflow-x:hidden;overflow-anchor:none;overscroll-behavior-y:none}body{position:relative}input,textarea{font-size:16px;scroll-margin-top:120px}.card,.quiz-box,.feedback,.result,.msg,[class*="feedback"],[class*="result"]{overflow-anchor:none}
+        
         
 </style>
     
